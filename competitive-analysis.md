@@ -19,6 +19,8 @@ No direct competitor offers all four in a single self-hosted package:
 
 ## PolarisGate On-Prem vs. PolarisGate Cloud
 
+> **Note:** The "Cloud (Architected)" column below describes a planned offering, not a currently available deployment option. The current release is self-hosted via Docker Compose or the Helm chart.
+
 ### Feature Matrix
 
 | Feature | On-Prem | Cloud (Architected) |
