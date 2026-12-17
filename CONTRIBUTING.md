@@ -4,8 +4,8 @@
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/polarisgate/polarisgate.git
-   cd polarisgate
+   git clone https://github.com/mahuq2005/PolarisGate.git
+   cd PolarisGate
    ```
 
 2. **Set up environment**

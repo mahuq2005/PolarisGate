@@ -5,6 +5,10 @@ Python client for the PolarisGate AI Content Safety Gateway.
 ## Installation
 
 ```bash
+# Install from GitHub (public)
+pip install "git+https://github.com/mahuq2005/PolarisGate.git#subdirectory=sdk"
+
+# Or install from a local clone for development
 pip install -e sdk/
 ```
 

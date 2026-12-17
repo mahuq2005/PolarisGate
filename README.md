@@ -4,17 +4,17 @@
 </p>
 
 <p align="center">
-  <a href="#-overview">Overview</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-quickstart">Quickstart</a> •
-  <a href="#-sdk">Python SDK</a> •
-  <a href="#-testing">Testing</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-compliance">Compliance</a>
+  <a href="#overview">Overview</a> •
+  <a href="#features">Features</a> •
+  <a href="#quickstart">Quickstart</a> •
+  <a href="#python-sdk">Python SDK</a> •
+  <a href="#testing">Testing</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#compliance">Compliance</a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.2.0-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.5.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/license-Apache%202.0-green.svg" alt="License">
   <img src="https://img.shields.io/badge/python-3.11%2B-purple.svg" alt="Python">
 </p>
@@ -63,7 +63,7 @@ PolarisGate is an **open-source, self-hosted AI content safety gateway** — a W
 - **Toxicity Detection** — Multi-tier: keyword matching → BERT classifier → LLM verification
 - **PII Detection & Redaction** — SIN, SSN, email, phone, credit card, health card, IP, passport with automatic masking
 - **Prompt Injection Detection** — 45 patterns including DAN, jailbreak, system override, bypass attempts
-- **Hallucination Detection** — Dual-model NLI ensemble for factual accuracy checking
+- **Hallucination Detection** — NLI ensemble for factual accuracy checking
 - **Custom Blocklists** — Add words/phrases to block specific content (competitor names, internal jargon)
 - **Domain Thresholds** — Per-industry safety rules (finance, healthcare, education, general)
 
@@ -82,7 +82,7 @@ PolarisGate is an **open-source, self-hosted AI content safety gateway** — a W
 - **RBAC** — Admin, Safety Officer, and Viewer roles
 - **Rate Limiting** — Per-endpoint rate limiting
 - **Audit Trail** — Immutable record of all safety decisions
-- **Self-Hosted** — No data leaves your infrastructure
+- **Self-Hosted** — PolarisGate runs in your infrastructure; guardrails, policies, and audit data stay there
 
 ---
 
@@ -96,13 +96,13 @@ PolarisGate is an **open-source, self-hosted AI content safety gateway** — a W
 
 ```bash
 # Clone
-git clone https://github.com/polarisgate/polarisgate.git
-cd polarisgate
+git clone https://github.com/mahuq2005/PolarisGate.git
+cd PolarisGate
 
 # Configure
 cp .env.example .env
 
-# Start (12 services)
+# Start (14 services)
 docker compose up -d
 
 # Verify
@@ -160,6 +160,10 @@ curl -s -X POST http://localhost:8002/api/v1/guardrails/check \
 ### Installation
 
 ```bash
+# Install from GitHub (public)
+pip install "git+https://github.com/mahuq2005/PolarisGate.git#subdirectory=sdk"
+
+# Or install from a local clone for development
 pip install -e sdk/
 ```
 
@@ -626,18 +630,12 @@ Apache 2.0 — see [LICENSE](LICENSE)
 
 ## Competitive Analysis
 
-PolarisGate is compared against 20 competitors in [competitive-analysis.md](competitive-analysis.md). Key findings:
-
-- **Only 5 of 20** have PII redaction
-- **Only 6 of 20** have hallucination detection
-- **Only 3 of 20** have audit trails
-- **Only 2 of 20** have batch testing + webhooks
-- **Only 1 of 20** has all 15 features combined
+PolarisGate is compared against eight vendors in [competitive-analysis.md](competitive-analysis.md). The analysis covers self-hosted and cloud alternatives, feature coverage, pricing, and positioning guidance.
 
 ---
 
 ## Support
 
-- GitHub Issues: [github.com/polarisgate/polarisgate/issues](https://github.com/polarisgate/polarisgate/issues)
+- GitHub Issues: [github.com/mahuq2005/PolarisGate/issues](https://github.com/mahuq2005/PolarisGate/issues)
 - Documentation: [docs/](docs/)
 - SDK: [sdk/](sdk/)

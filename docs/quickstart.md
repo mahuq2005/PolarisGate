@@ -12,8 +12,8 @@ This guide will get PolarisGate up and running in under 5 minutes.
 ## Step 1: Clone & Setup
 
 ```bash
-git clone https://github.com/polarisgate/polarisgate.git
-cd polarisgate
+git clone https://github.com/mahuq2005/PolarisGate.git
+cd PolarisGate
 cp .env.example .env
 make setup
 ```
@@ -132,8 +132,7 @@ make test-accuracy-full
 
 | Resource | Description |
 |----------|-------------|
-| [Production Deployment](deployment/production.md) | Deploy PolarisGate in production |
-| [Kubernetes Guide](deployment/kubernetes.md) | Deploy on Kubernetes with Helm |
+| [Production Deployment](deployment/production.md) | Deploy with Docker Compose or Kubernetes (Helm) |
 | [API Reference](api/gateway.md) | Full API documentation |
 | [Architecture Overview](architecture/overview.md) | System architecture deep dive |
 | [Custom Policies](../policies/) | Create custom OPA policies |

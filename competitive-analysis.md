@@ -19,6 +19,8 @@ No direct competitor offers all four in a single self-hosted package:
 
 ## PolarisGate On-Prem vs. PolarisGate Cloud
 
+> **Note:** The "Cloud (Architected)" column below describes a planned offering, not a currently available deployment option. The current release is self-hosted via Docker Compose or the Helm chart.
+
 ### Feature Matrix
 
 | Feature | On-Prem | Cloud (Architected) |
@@ -31,7 +33,7 @@ No direct competitor offers all four in a single self-hosted package:
 | **Database** | PostgreSQL (Docker) | RDS Aurora Serverless |
 | **Cache** | Redis (Docker) | ElastiCache Serverless |
 | **Monitoring** | Prometheus + Grafana (Docker) | CloudWatch + Managed Grafana |
-| **Compliance** | FIPS 140-2 ready | SOC 2, HIPAA, FedRAMP (via AWS) |
+| **Compliance** | FIPS 140-3 ready | SOC 2, HIPAA, FedRAMP (via AWS) |
 | **Data residency** | Full control | AWS region selection |
 | **Cost (monthly)** | ~$50 (compute only) | ~$500-2,000 (managed services) |
 | **Pricing model** | Free OSS (Apache 2.0) | AWS Marketplace BYOL |
@@ -74,7 +76,7 @@ No direct competitor offers all four in a single self-hosted package:
 | **Type** | Python library (SDK) | Standalone gateway (REST API) |
 | **Deployment** | `pip install guardrails-ai` | `docker compose up -d` |
 | **Integration** | Code-level — must modify app | API-level — plug any LLM app |
-| **LLM Providers** | OpenAI, Anthropic, Gemini | 11 providers (OpenAI, Anthropic, Gemini, Bedrock, Ollama, Cohere, Groq, Mistral, DeepSeek, Together, Vertex) |
+| **LLM Providers** | OpenAI, Anthropic, Gemini | 11 providers (OpenAI, Anthropic, Gemini, Ollama, Cohere, Groq, Mistral, DeepSeek, xAI, Together, Mock) |
 | **Safety checks** | Toxicity, PII, hallucination, policy violations | Toxicity, PII, injection, blocklist, canary, hallucination |
 | **Injection detection** | Secondary — not core focus | Core focus — 3-layer graduated response |
 | **Budget management** | ❌ | ✅ Token budgets + quota enforcement + anomaly alerts |

@@ -297,8 +297,8 @@ The core platform, all 22 shared gaps, every line of gateway/policy engine/dashb
 
 ```bash
 # 1. Clone
-git clone https://github.com/polarisgate/polarisgate.git
-cd polarisgate
+git clone https://github.com/mahuq2005/PolarisGate.git
+cd PolarisGate
 
 # 2. Configure
 cp .env.example .env

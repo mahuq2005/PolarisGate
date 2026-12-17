@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Landing-page install command now uses the public GitHub SDK install
+- NLI documentation now reflects the two-pass implementation and configurable models
+
+### Fixed
+- Landing-page code blocks preserve line breaks; mobile navigation is available below 768px
+- Landing-page accessibility: contrast, landmarks, keyboard-scrollable regions, captions, and skip link
+- Landing-page metadata: favicon, social preview image, canonical URL, and corrected claims
+- Broken repository/support links and Helm/BYOC deployment instructions
+- Injection-pattern count now matches the documented 45 patterns
+- Project license metadata now matches the Apache-2.0 LICENSE
+
+## [2.5.0] - 2026-08-08
+
+### Added
+- Governed chat portal with provider-agnostic LLM routing and 11 provider integrations
+- Provider configuration with encrypted API key storage and admin controls
+- Landing page redesign with architecture diagram, provider comparison, and deployment guidance
+- Refreshed demo video and SDK documentation
+
+### Changed
+- Chat defaults to the mock provider; improved Ollama timeout and error handling
+
 ## [1.1.0] - 2026-06-18
 
 ### Added
