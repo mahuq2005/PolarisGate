@@ -3,7 +3,7 @@
 
 Pipeline:
   Stage 1: Pre-filter (rule-based, <5ms)
-  Stage 2: NLI Ensemble (dual model, <100ms)
+  Stage 2: NLI Ensemble (two-pass, <100ms)
   Stage 3: Lightweight Self-Debate (single LLM, ~500ms-2s)
   Stage 4: Full Self-Debate (two LLMs, ~1-3s, high-stakes only)
 """
@@ -111,7 +111,7 @@ async def startup():
         model_b=os.getenv("MODEL_B", "llama3.2:3b"),
     )
 
-    # Initialize NLI Ensemble (Stage 2 — dual model)
+    # Initialize NLI Ensemble (Stage 2 — two-pass)
     nli_ensemble = NLIEnsemble(
         model_a_name=os.getenv("NLI_MODEL_A", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"),
         model_b_name=os.getenv("NLI_MODEL_B", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"),
@@ -120,7 +120,7 @@ async def startup():
     )
     try:
         nli_ensemble.load()
-        logger.info("NLI Ensemble loaded successfully (dual model)")
+        logger.info("NLI Ensemble loaded successfully (two-pass)")
     except Exception as e:
         logger.warning(f"NLI Ensemble failed to load (will fall back to single NLI): {e}")
         nli_ensemble = None
@@ -172,7 +172,7 @@ async def detect_hallucination(payload: HallucinationRequest):
 
     Pipeline:
       Stage 1: Pre-filter (rule-based, <5ms) — resolves obvious cases instantly
-      Stage 2: NLI Ensemble (dual model, <100ms) — high-accuracy for ~60-70% of traffic
+      Stage 2: NLI Ensemble (two-pass, <100ms) — high-accuracy for ~60-70% of traffic
       Stage 3: Lightweight Self-Debate (single LLM, ~500ms-2s) — for ambiguous cases
       Stage 4: Full Self-Debate (two LLMs, ~1-3s) — for high-stakes domains only
 

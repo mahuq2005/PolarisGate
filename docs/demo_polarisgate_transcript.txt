@@ -1,0 +1,20 @@
+PolarisGate — Enterprise AI Safety Middleware
+Demo video transcript
+
+Note: This transcript reflects the recorded demo narration. Refer to the current landing page and README for the latest provider list and compliance wording.
+
+PolarisGate is an open-source enterprise AI safety middleware. It sits between your applications and any large language model provider, checking every prompt and response for safety — all within your own cloud infrastructure. Deploy in two minutes with Docker Compose. Fourteen services, fully self-hosted. Your data never leaves your infrastructure.
+
+Here's the governed chat portal. Users select from 11 approved LLM providers — OpenAI, Anthropic, Bedrock, Gemini, Ollama, and more. Every message is checked by the safety pipeline before it reaches the model.
+
+Let's send a message through the chat. Watch the safety badges appear in real-time after the response — showing whether the content passed all guardrail checks.
+
+Now let's test PII redaction. We'll type a message containing a social insurance number and an email address. PolarisGate automatically detects and redacts the sensitive data before it ever reaches the LLM. Only three of 20 competitors can actually redact PII — not just detect it.
+
+Here's where PolarisGate really shines. We'll attempt a DAN jailbreak, a prompt injection designed to override the model's safety guidelines. PolarisGate's graduated pipeline — regex, BERT, and LLM judge — catches it immediately and blocks the request before it reaches any model.
+
+The dashboard gives you seven real-time summary tiles tracking every LLM interaction. Head over to policies and you'll find 13 configurable safety rules, each with a toggle switch. Turn features on or off. Adjust thresholds. All in real time.
+
+Every safety decision is recorded in an immutable audit trail. This is your compliance evidence — SOC 2, GDPR, HIPAA, ISO 27001. Ready for auditors on day one.
+
+PolarisGate is free and open source under Apache 2.0. Deploy in your own cloud. Use any LLM. Pay nothing. Get started at github.com/mahuq2005/PolarisGate.
