@@ -8,6 +8,7 @@
 - Re-recorded the product demo with corrected narration; rebuilt the two-minute cut to include dashboard, policy, audit, and end-card scenes
 - Regenerated the English captions and demo transcript for the new recording
 - Demo production now records timeline markers (and waits for chat replies), then builds the cut from the full screen capture instead of using `ffmpeg -shortest`, preventing later scenes from being truncated
+- Demo narration now uses the Kokoro-82M neural voice (`af_heart`, Apache-2.0) at 1.1× speed; rebuilt the video and re-timed the 33-cue captions
 
 ### Fixed
 - Landing-page code blocks preserve line breaks; mobile navigation is available below 768px
