@@ -1,155 +1,155 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:03.660
+00:00:00.000 --> 00:00:04.340
 PolarisGate is an open-source enterprise
 AI safety middleware.
 
 2
-00:00:03.820 --> 00:00:07.640
+00:00:04.340 --> 00:00:08.660
 It sits between your applications and any
 large language model provider,
 
 3
-00:00:07.640 --> 00:00:10.260
+00:00:08.660 --> 00:00:11.460
 checking every prompt and response for
 safety,
 
 4
-00:00:10.260 --> 00:00:12.500
+00:00:11.460 --> 00:00:14.380
 all within your own cloud infrastructure,
 
 5
-00:00:12.500 --> 00:00:14.860
+00:00:14.380 --> 00:00:16.900
 deploy in two minutes with Docker Compose,
 
 6
-00:00:14.860 --> 00:00:18.840
+00:00:17.360 --> 00:00:20.520
 14 services, fully self-hosted. Your
 policies,
 
 7
-00:00:18.840 --> 00:00:22.120
+00:00:20.520 --> 00:00:23.640
 guardrails, and audit trail stay in your
 infrastructure.
 
 8
-00:00:22.320 --> 00:00:26.740
+00:00:23.640 --> 00:00:29.000
 Here's the governed chat portal, users
 select from 11 approved LLM providers,
 
 9
-00:00:26.740 --> 00:00:30.700
+00:00:29.000 --> 00:00:32.900
 OpenAI, Anthropic, Gemini, Ollama, and
 more.
 
 10
-00:00:30.720 --> 00:00:34.700
+00:00:32.900 --> 00:00:37.220
 Every message is checked by the safety
 pipeline before it reaches the model.
 
 11
-00:00:34.700 --> 00:00:36.600
+00:00:37.220 --> 00:00:39.280
 Let's send a message through the chat,
 
 12
-00:00:36.620 --> 00:00:40.100
+00:00:39.280 --> 00:00:42.840
 watch the safety badges appear in real
 time after the response,
 
 13
-00:00:40.160 --> 00:00:43.080
+00:00:42.840 --> 00:00:46.140
 showing whether the content passed all
 guardrail checks.
 
 14
-00:00:43.080 --> 00:00:44.920
+00:00:46.140 --> 00:00:48.600
 Now let's test PII redaction.
 
 15
-00:00:45.100 --> 00:00:49.220
+00:00:48.600 --> 00:00:53.660
 We'll type a message containing a social
 insurance number and an email address.
 
 16
-00:00:49.360 --> 00:00:52.960
+00:00:53.660 --> 00:00:56.940
 PolarisGate automatically detects and
 redacts the sensitive data,
 
 17
-00:00:53.220 --> 00:00:55.120
+00:00:56.940 --> 00:00:59.780
 showing the PII badge in real-time.
 
 18
-00:00:55.120 --> 00:00:58.300
+00:00:59.780 --> 00:01:03.440
 PolarisGate redacts PII, not just detects
 it.
 
 19
-00:00:58.360 --> 00:01:02.640
+00:01:03.440 --> 00:01:07.180
 PolarisGate's prompt injection protection
 uses a graduated pipeline,
 
 20
-00:01:02.860 --> 00:01:07.560
+00:01:07.800 --> 00:01:13.380
 regex, BERT, and LLM judge to catch
 jailbreak attempts like DAN before they
 
 21
-00:01:07.560 --> 00:01:12.260
+00:01:13.380 --> 00:01:18.580
 reach any model. 45-plus detection
 patterns with configurable thresholds for
 
 22
-00:01:12.260 --> 00:01:13.640
+00:01:18.580 --> 00:01:20.180
 your security needs.
 
 23
-00:01:13.740 --> 00:01:17.560
+00:01:20.180 --> 00:01:24.440
 The dashboard gives you seven real-time
 summary tiles tracking every LLM
 
 24
-00:01:17.560 --> 00:01:22.560
+00:01:24.440 --> 00:01:29.440
 interaction, head over to policies and
 you'll find 13 configurable safety rules,
 
 25
-00:01:22.560 --> 00:01:25.780
+00:01:29.440 --> 00:01:33.240
 each with a toggle switch, turn features
 on or off,
 
 26
-00:01:25.780 --> 00:01:28.400
+00:01:33.240 --> 00:01:35.980
 adjust thresholds, all in real time.
 
 27
-00:01:28.580 --> 00:01:31.820
+00:01:35.980 --> 00:01:39.740
 Every safety decision is recorded in an
 immutable audit trail.
 
 28
-00:01:31.940 --> 00:01:33.760
+00:01:39.740 --> 00:01:41.840
 This is your compliance evidence.
 
 29
-00:01:33.980 --> 00:01:37.440
+00:01:41.840 --> 00:01:45.360
 Use it to support SOC 2, GDPR, HIPAA,
 
 30
-00:01:37.440 --> 00:01:40.440
+00:01:45.360 --> 00:01:49.100
 and ISO 27001 requirements.
 
 31
-00:01:40.520 --> 00:01:44.280
+00:01:49.280 --> 00:01:51.480
 PolarisGate is free and open source under
 Apache 2.0.
 
 32
-00:01:44.280 --> 00:01:47.040
+00:01:53.120 --> 00:01:55.780
 Deploy in your own cloud, use any LLM,
 
 33
-00:01:47.040 --> 00:01:52.540
+00:01:55.780 --> 00:02:01.800
 pay nothing, get started at
 github.com/mahuq2005/PolarisGate.

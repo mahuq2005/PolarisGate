@@ -10,8 +10,13 @@ response waits and is longer than the narration. Using ffmpeg -shortest cuts
 the ending (dashboard, audit, end card); build_demo_cut() instead joins the
 relevant source windows to the narration durations.
 
+Narration uses Kokoro-82M (voice af_heart, speed 1.1) when its Python
+environment is available, and falls back to macOS say otherwise. Install
+kokoro + soundfile in the Python you run this with to use the neural voice.
+
 Usage: python3 demo/demo_production.py
-Requires: Docker running (localhost:3001), Playwright, macOS say, ffmpeg
+Requires: Docker running (localhost:3001), Playwright, ffmpeg; macOS say
+          or Kokoro for narration.
 """
 
 import json
@@ -25,11 +30,19 @@ from playwright.sync_api import sync_playwright
 BASE = "http://localhost:3001"
 EMAIL = "admin@polarisgate.ai"
 PASSWORD = "PolarisGateDemo2024!"
-DEMO_DIR = os.path.join(os.path.dirname(__file__))
+DEMO_DIR = os.path.dirname(os.path.abspath(__file__))
 WEBM_PATH = os.path.join(DEMO_DIR, "demo_silent.webm")
 AIFF_PATH = os.path.join(DEMO_DIR, "narration.aiff")
 OUTPUT_MP4 = os.path.join(DEMO_DIR, "demo_polarisgate.mp4")
 TIMELINE_PATH = os.path.join(DEMO_DIR, "demo_timeline.json")
+
+# ── Narration voice ──────────────────────────────────────────────────
+# Kokoro-82M is used when its Python environment is available (natural voice);
+# otherwise the script falls back to macOS say.
+KOKORO_VOICE = os.environ.get("POLARISGATE_VOICE", "af_heart")
+KOKORO_SPEED = float(os.environ.get("POLARISGATE_VOICE_SPEED", "1.1"))
+SAY_VOICE = os.environ.get("POLARISGATE_SAY_VOICE", "Samantha")
+SAY_RATE = os.environ.get("POLARISGATE_SAY_RATE", "185")
 
 # ── High-quality settings ────────────────────────────────────────────
 VIEWPORT = {"width": 1280, "height": 800}
@@ -158,24 +171,42 @@ def estimate_duration(text, wpm=170):
     return (words / wpm) * 60  # seconds
 
 
-def generate_narration(narration_texts):
-    """Generate narration .aiff file using macOS say (Samantha voice)."""
-    # Build combined text with natural pauses between scenes
-    combined = ""
-    for i, text in enumerate(narration_texts):
-        combined += text + "  "  # double space = slight pause
+_KOKORO_PIPELINE = None
+_KOKORO_CHECKED = False
 
-    print(f"Generating narration ({len(combined)} chars, ~{int(estimate_duration(combined))}s)...")
-    subprocess.run(
-        [
-            "say", "-v", "Samantha", "-r", "185",
-            "-o", AIFF_PATH,
-            combined,
-        ],
-        check=True,
-    )
-    size_kb = os.path.getsize(AIFF_PATH) / 1024
-    print(f"Narration saved: {AIFF_PATH} ({size_kb:.0f} KB)")
+
+def _get_kokoro_pipeline():
+    """Load Kokoro once; return None if it is not installed in this Python."""
+    global _KOKORO_PIPELINE, _KOKORO_CHECKED
+    if not _KOKORO_CHECKED:
+        _KOKORO_CHECKED = True
+        try:
+            from kokoro import KPipeline
+            print(f"Loading Kokoro narration voice: {KOKORO_VOICE} (speed {KOKORO_SPEED})")
+            _KOKORO_PIPELINE = KPipeline(lang_code="a")
+        except Exception as exc:
+            print(
+                f"Kokoro narration unavailable ({type(exc).__name__}: {exc}); "
+                f"falling back to macOS say voice {SAY_VOICE}."
+            )
+    return _KOKORO_PIPELINE
+
+
+def synthesize_narration(text, path):
+    """Write one narration clip with Kokoro if available, else macOS say."""
+    pipeline = _get_kokoro_pipeline()
+    if pipeline is None:
+        subprocess.run(
+            ["say", "-v", SAY_VOICE, "-r", SAY_RATE, "-o", path, text],
+            check=True,
+        )
+        return
+    import numpy as np
+    import soundfile as sf
+    chunks = [audio for _, _, audio in pipeline(text, voice=KOKORO_VOICE, speed=KOKORO_SPEED)]
+    audio = np.concatenate(chunks) if len(chunks) > 1 else chunks[0]
+    fmt = "AIFF" if path.lower().endswith((".aiff", ".aif")) else "WAV"
+    sf.write(path, audio, 24000, format=fmt, subtype="PCM_16")
 
 
 def generate_narration_parts():
@@ -186,13 +217,28 @@ def generate_narration_parts():
     for scene_idx, scene in enumerate(SCENES, 1):
         for part_idx, text in enumerate(scene_narration_parts(scene)):
             path = os.path.join(parts_dir, f"scene_{scene_idx:02d}_{part_idx}.aiff")
-            subprocess.run(
-                ["say", "-v", "Samantha", "-r", "185", "-o", path, text],
-                check=True,
-            )
+            synthesize_narration(text, path)
             parts.append({"scene": scene_idx, "part": part_idx, "path": path, "text": text})
     print(f"Narration parts: {len(parts)} clips in {parts_dir}")
     return parts
+
+
+def combine_narration_parts(narration_parts):
+    """Write the combined narration master from the timed scene clips."""
+    list_path = os.path.join(DEMO_DIR, "_narration_parts_list.txt")
+    with open(list_path, "w") as f:
+        for part in narration_parts:
+            f.write("file '%s'\n" % os.path.abspath(part["path"]))
+    try:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+             "-i", list_path, "-c:a", "pcm_s16le", "-f", "aiff", AIFF_PATH],
+            check=True,
+        )
+    finally:
+        os.remove(list_path)
+    size_kb = os.path.getsize(AIFF_PATH) / 1024
+    print(f"Narration master: {AIFF_PATH} ({size_kb:.0f} KB)")
 
 
 def record_screen():
@@ -467,7 +513,7 @@ CUT_RULES = {
     (5, 1): ("s5_response", -5.0),
     (6, 0): ("scene_6_start", 0.0),
     (7, 0): ("s7_dashboard", 0.0),
-    (8, 0): ("s8_compliance", -1.0),
+    (8, 0): ("s8_compliance", -1.75),
     (9, 0): ("s9_endcard", 0.0),
 }
 
@@ -614,10 +660,9 @@ def main():
     print("  PolarisGate v2.5 — High-Quality Demo Production")
     print("=" * 60)
 
-    # Generate narration first
-    narration_texts = [s["narration"] for s in SCENES]
-    generate_narration(narration_texts)
+    # Generate narration first (the combined master is built from the timed clips)
     narration_parts = generate_narration_parts()
+    combine_narration_parts(narration_parts)
 
     # Record screen, then build the cut from the tracked timeline
     record_screen()
