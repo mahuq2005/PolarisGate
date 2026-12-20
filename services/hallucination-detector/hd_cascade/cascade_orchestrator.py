@@ -2,7 +2,7 @@
 
 Implements the industry-standard cascade pipeline:
   Stage 1: Pre-filter (rule-based, <5ms)
-  Stage 2: NLI Ensemble (dual model, <100ms)
+  Stage 2: NLI Ensemble (two-pass, <100ms)
   Stage 3: Lightweight Self-Debate (single LLM, ~500ms-2s)
   Stage 4: Full Self-Debate (two LLMs, ~1-3s, high-stakes only)
 
@@ -74,7 +74,7 @@ class CascadeOrchestrator:
     Each stage can either return a final verdict or escalate to the next stage.
     The pipeline is:
       1. Pre-filter (rule-based)
-      2. NLI Ensemble (dual model)
+      2. NLI Ensemble (two-pass)
       3. Lightweight Self-Debate (single LLM)
       4. Full Self-Debate (two LLMs, high-stakes domains only)
     """

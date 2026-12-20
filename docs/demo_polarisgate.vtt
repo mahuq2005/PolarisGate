@@ -1,0 +1,166 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.660
+PolarisGate is an open source enterprise
+AI safety middleware.
+
+2
+00:00:03.780 --> 00:00:07.660
+It sits between your applications and any
+large language model provider,
+
+3
+00:00:07.660 --> 00:00:10.280
+checking every prompt and response for
+safety,
+
+4
+00:00:10.280 --> 00:00:12.540
+all within your own cloud infrastructure,
+
+5
+00:00:12.540 --> 00:00:14.900
+deploy in two minutes with Docker Compose,
+
+6
+00:00:14.900 --> 00:00:17.660
+14 services, fully self-hosted.
+
+7
+00:00:17.800 --> 00:00:19.920
+Your data never leaves your
+infrastructure.
+
+8
+00:00:20.180 --> 00:00:21.580
+Here's the governed chat portal.
+
+9
+00:00:21.840 --> 00:00:24.600
+Users select from 11 approved LLM
+providers,
+
+10
+00:00:24.600 --> 00:00:29.260
+OpenAI, Anthropic, Bedrock, Gemini,
+Ollama, and more.
+
+11
+00:00:29.300 --> 00:00:33.340
+Every message is checked by the safety
+pipeline before it reaches the model.
+
+12
+00:00:33.340 --> 00:00:35.240
+Let's send a message through the chat,
+
+13
+00:00:35.240 --> 00:00:38.720
+watch the safety badges appear in real
+time after the response,
+
+14
+00:00:38.720 --> 00:00:41.700
+showing whether the content passed all
+guardrail checks.
+
+15
+00:00:41.700 --> 00:00:43.560
+Now let's test PII redaction.
+
+16
+00:00:43.680 --> 00:00:47.960
+We'll type a message containing a social
+insurance number and an email address.
+
+17
+00:00:48.020 --> 00:00:52.080
+PolarisGate automatically detects and
+redacts the sensitive data before it ever
+
+18
+00:00:52.080 --> 00:00:53.480
+reaches the LLM.
+
+19
+00:00:53.500 --> 00:00:56.780
+Only three of 20 competitors can actually
+redact PII,
+
+20
+00:00:56.820 --> 00:00:58.120
+not just detect it.
+
+21
+00:00:58.200 --> 00:01:00.440
+Here's where PolarisGate really shines.
+
+22
+00:01:00.500 --> 00:01:04.380
+We'll attempt to DAN jailbreak, a prompt
+injection designed to override the
+
+23
+00:01:04.380 --> 00:01:06.180
+model's safety guidelines.
+
+24
+00:01:06.240 --> 00:01:09.400
+PolarisGate's graduated pipeline, regex,
+
+25
+00:01:09.400 --> 00:01:13.840
+BERT, and LLM judge, catches it
+immediately and blocks the request before it
+
+26
+00:01:13.840 --> 00:01:15.000
+reaches any model.
+
+27
+00:01:15.120 --> 00:01:19.040
+The dashboard gives you seven real-time
+summary tiles tracking every LLM
+
+28
+00:01:19.040 --> 00:01:24.020
+interaction, head over to policies and
+you'll find 13 configurable safety rules,
+
+29
+00:01:24.020 --> 00:01:27.240
+each with a toggle switch, turn features
+on or off,
+
+30
+00:01:27.240 --> 00:01:29.860
+adjust thresholds, all in real time.
+
+31
+00:01:30.040 --> 00:01:33.360
+Every safety decision is recorded in an
+immutable audit trail.
+
+32
+00:01:33.560 --> 00:01:36.380
+This is your compliance evidence, SOC 2,
+
+33
+00:01:36.380 --> 00:01:42.040
+GDPR, HIPAA, ISO 27001, ready for auditors
+on day one.
+
+34
+00:01:42.080 --> 00:01:45.860
+PolarisGate is free and open source under
+Apache 2.0,
+
+35
+00:01:45.960 --> 00:01:48.640
+Deploy in your own cloud, use any LLM,
+
+36
+00:01:48.640 --> 00:01:53.980
+pay nothing, get started at
+github.com/mahuq2005/PolarisGate.

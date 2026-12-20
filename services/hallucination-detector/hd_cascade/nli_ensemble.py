@@ -1,11 +1,11 @@
-"""Stage 2: Dual NLI Ensemble for hallucination detection.
+"""Stage 2: Two-pass NLI ensemble for hallucination detection.
 
-Uses two complementary NLI models with min-aggregation:
-- HHEM-2.1-open (vectara) — optimized for hallucination detection
-- MiniCheck-Flan-T5-Large (tang) — strong on factual consistency
+Runs two NLI passes and takes the minimum contradiction score
+(min-aggregation). Both passes default to the same DeBERTa model;
+set NLI_MODEL_A and NLI_MODEL_B to distinct compatible models for a
+true dual-model ensemble.
 
-Min-aggregation: both models must agree for high confidence.
-This achieves LLM-level quality at <100ms latency on CPU.
+Min-aggregation requires both passes to agree for high confidence.
 """
 import logging
 from typing import Optional
@@ -14,11 +14,11 @@ logger = logging.getLogger(__name__)
 
 
 class NLIEnsemble:
-    """Dual NLI ensemble using HHEM + MiniCheck with min-aggregation.
+    """Two-pass NLI ensemble with min-aggregation.
 
-    The ensemble uses two independently trained NLI models and takes the
-    minimum of their scores (min-aggregation). This is conservative:
-    both models must agree for a high-confidence verdict.
+    The two passes can be configured with ``model_a_name`` and
+    ``model_b_name``; both default to the same DeBERTa model. Configure
+    distinct compatible models for a true dual-model ensemble.
 
     Reference: HALT-RAG approach — min aggregation outperforms averaging
     for hallucination detection ensembles.
@@ -112,23 +112,22 @@ class NLIEnsemble:
             }
 
         try:
-            # Model A: HHEM
+            # Model A
             result_a = self._pipeline_a(
                 f"premise: {evidence} hypothesis: {claim}",
                 truncation=True,
                 max_length=512,
             )[0]
 
-            # Model B: MiniCheck
+            # Model B
             result_b = self._pipeline_b(
                 f"premise: {evidence} hypothesis: {claim}",
                 truncation=True,
                 max_length=512,
             )[0]
 
-            # Parse scores — both models output label + score
-            # HHEM outputs: CONTRADICTION/ENTAILMENT/NEUTRAL
-            # MiniCheck outputs: CONTRADICTION/ENTAILMENT/NEUTRAL
+            # Parse scores — compatible NLI models output label + score
+            # (e.g. CONTRADICTION/ENTAILMENT/NEUTRAL)
             score_a = self._extract_contradiction_score(result_a)
             score_b = self._extract_contradiction_score(result_b)
 

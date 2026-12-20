@@ -364,7 +364,7 @@ docker system df
 
 If you can't resolve your issue:
 
-1. **Search existing issues**: https://github.com/polarisgate/polarisgate/issues
+1. **Search existing issues**: https://github.com/mahuq2005/PolarisGate/issues
 2. **Open a new issue** with:
    - Version information
    - Deployment method (Docker Compose / K8s)

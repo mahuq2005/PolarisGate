@@ -243,7 +243,7 @@ make compliance-check
 If you encounter issues during upgrade:
 
 1. Check [Troubleshooting Guide](../troubleshooting.md)
-2. Search [GitHub Issues](https://github.com/polarisgate/polarisgate/issues)
+2. Search [GitHub Issues](https://github.com/mahuq2005/PolarisGate/issues)
 3. Contact **support@polarisgate.ai**
 
 ---

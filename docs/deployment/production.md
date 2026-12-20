@@ -30,8 +30,8 @@ Best for small to medium deployments with moderate throughput.
 
 ```bash
 # 1. Clone and setup
-git clone https://github.com/polarisgate/polarisgate.git
-cd polarisgate
+git clone https://github.com/mahuq2005/PolarisGate.git
+cd PolarisGate
 cp .env.example .env
 
 # 2. Edit .env with production values
@@ -56,17 +56,14 @@ curl -s http://localhost:8000/health | jq .
 Best for medium to large deployments requiring high availability and auto-scaling.
 
 ```bash
-# 1. Add Helm repository
-helm repo add polarisgate https://charts.polarisgate.ai
-
-# 2. Install with custom values
-helm install polarisgate polarisgate/polarisgate \
+# 1. Install from the local Helm chart in this repo
+helm install polarisgate ./k8s/helm/polarisgate \
   --namespace polarisgate \
   --create-namespace \
   -f my-values.yaml
 ```
 
-See [Kubernetes Deployment Guide](kubernetes.md) for detailed Helm chart configuration.
+See the [Helm chart values](../../k8s/helm/polarisgate/values.yaml) for configuration options.
 
 ## Production Configuration
 
@@ -271,7 +268,7 @@ make backup
 4. Verify all services are healthy
 5. Verify audit chain integrity
 
-See [Operations Guide](operations.md) for detailed DR procedures.
+See the [Incident Response Plan](../security/incident_response.md) for recovery procedures.
 
 ## Upgrading
 

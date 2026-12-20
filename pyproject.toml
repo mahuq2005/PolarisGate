@@ -4,11 +4,11 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "polarisgate"
-version = "1.0.0"
+version = "2.5.0"
 description = "PolarisGate AI Governance Platform — Enterprise-grade AI safety, compliance, and monitoring"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Proprietary"}
+license = {text = "Apache-2.0"}
 authors = [
     {name = "PolarisGate Team"},
 ]

@@ -41,7 +41,7 @@ SCENES = [
         "caption": "Self-hosted. Deploy in 2 minutes.",
         "narration": (
             "Deploy in two minutes with Docker Compose. Fourteen services, fully self-hosted. "
-            "Your data never leaves your infrastructure."
+            "Your policies, guardrails, and audit trail stay in your infrastructure."
         ),
         "action": "login",
         "pause_after": 1500,
@@ -50,7 +50,7 @@ SCENES = [
         "caption": "Governed Chat Portal — 11 LLM Providers",
         "narration": (
             "Here's the governed chat portal. Users select from eleven approved "
-            "LLM providers — OpenAI, Anthropic, Bedrock, Gemini, Ollama, and more. "
+            "LLM providers — OpenAI, Anthropic, Gemini, Ollama, and more. "
             "Every message is checked by the safety pipeline before it reaches the model."
         ),
         "action": "goto_chat",
@@ -69,9 +69,8 @@ SCENES = [
         "caption": "PII Redaction — automatically mask sensitive data",
         "narration": (
             "Now let's test PII redaction. We'll type a message containing a social insurance number "
-            "and an email address. PolarisGate automatically detects this sensitive data and flags it — "
-            "showing the PII badge in real-time. Only three of twenty competitors can actually redact PII — "
-            "not just detect it."
+            "and an email address. PolarisGate automatically detects and redacts this sensitive data — "
+            "showing the PII badge in real-time. PolarisGate redacts PII — not just detects it."
         ),
         "action": "chat_pii",
         "pause_after": 4000,
@@ -97,11 +96,11 @@ SCENES = [
         "pause_after": 4000,
     },
     {
-        "caption": "Immutable Audit Trail — SOC 2, GDPR, HIPAA, ISO 27001 Ready",
+        "caption": "Immutable Audit Trail — compliance evidence",
         "narration": (
             "Every safety decision is recorded in an immutable audit trail. This is your compliance "
-            "evidence — SOC two, GDPR, HIPAA, ISO twenty-seven thousand and one. Ready for auditors "
-            "on day one."
+            "evidence — use it to support SOC two, GDPR, HIPAA, and ISO twenty-seven thousand and one "
+            "requirements."
         ),
         "action": "compliance",
         "pause_after": 3000,

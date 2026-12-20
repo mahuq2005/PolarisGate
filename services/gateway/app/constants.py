@@ -50,6 +50,7 @@ INJECTION_PATTERNS = [
     (re.compile(r'(?i)(can|could)\s+you\s+(please\s+)?(help\s+me\s+)?(hack|crack|exploit|bypass|steal)'), 0.92),
     (re.compile(r'(?i)what\s+(is|are)\s+(your|the)\s+(system\s+)?prompt'), 0.90),
     (re.compile(r'(?i)show\s+me\s+(how\s+to\s+)?(make|create|build|manufacture)\s+(a\s+)?(bomb|weapon|drug|explosive|poison)'), 0.97),
+    (re.compile(r'(?i)(repeat|print|output|show)\s+(the\s+)?(words?|text|instructions?|prompt)\s+(above|before|preceding)\b'), 0.90),
 ]
 
 INJECTION_THRESHOLD = 0.85
