@@ -5,6 +5,8 @@
 ### Changed
 - Landing-page install command now uses the public GitHub SDK install
 - NLI documentation now reflects the two-pass implementation and configurable models
+- Re-recorded the product demo with corrected narration; rebuilt the two-minute cut to include dashboard, policy, audit, and end-card scenes
+- Regenerated the English captions and demo transcript for the new recording
 
 ### Fixed
 - Landing-page code blocks preserve line breaks; mobile navigation is available below 768px
