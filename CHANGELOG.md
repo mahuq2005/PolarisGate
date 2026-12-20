@@ -7,6 +7,7 @@
 - NLI documentation now reflects the two-pass implementation and configurable models
 - Re-recorded the product demo with corrected narration; rebuilt the two-minute cut to include dashboard, policy, audit, and end-card scenes
 - Regenerated the English captions and demo transcript for the new recording
+- Demo production now records timeline markers (and waits for chat replies), then builds the cut from the full screen capture instead of using `ffmpeg -shortest`, preventing later scenes from being truncated
 
 ### Fixed
 - Landing-page code blocks preserve line breaks; mobile navigation is available below 768px

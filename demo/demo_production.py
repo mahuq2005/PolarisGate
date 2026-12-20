@@ -1,15 +1,24 @@
 """PolarisGate v2.5 — High-Quality Demo Video (Production Grade)
-Two-pass approach:
-  1. Playwright screen capture @ Retina 2x, 1280x800 viewport, VP9 .webm
-  2. macOS say (Samantha) narration → .aiff
-  3. ffmpeg merge: CRF 18 H.264 + AAC 192kbps → .mp4
+Approach:
+  1. Per-scene narration via macOS say → AIFF clips
+  2. Playwright screen capture @ 1280x800, 25 fps, VP9 .webm with event markers
+  3. Marker-driven ffmpeg cut: each narration clip is paired with the recorded
+     scene window from the timeline → H.264/AAC .mp4
+
+The timeline-driven cut is intentional: the screen capture includes app/LLM
+response waits and is longer than the narration. Using ffmpeg -shortest cuts
+the ending (dashboard, audit, end card); build_demo_cut() instead joins the
+relevant source windows to the narration durations.
 
 Usage: python3 demo/demo_production.py
 Requires: Docker running (localhost:3001), Playwright, macOS say, ffmpeg
 """
 
+import json
 import os
+import shutil
 import subprocess
+import tempfile
 import time
 from playwright.sync_api import sync_playwright
 
@@ -20,12 +29,13 @@ DEMO_DIR = os.path.join(os.path.dirname(__file__))
 WEBM_PATH = os.path.join(DEMO_DIR, "demo_silent.webm")
 AIFF_PATH = os.path.join(DEMO_DIR, "narration.aiff")
 OUTPUT_MP4 = os.path.join(DEMO_DIR, "demo_polarisgate.mp4")
+TIMELINE_PATH = os.path.join(DEMO_DIR, "demo_timeline.json")
 
 # ── High-quality settings ────────────────────────────────────────────
 VIEWPORT = {"width": 1280, "height": 800}
 DEVICE_SCALE = 2  # Retina capture
 
-# ── 8-Scene Narration Script ─────────────────────────────────────────
+# ── 9-Scene Narration Script ─────────────────────────────────────────
 SCENES = [
     {
         "caption": "PolarisGate — Enterprise AI Safety Middleware",
@@ -72,6 +82,12 @@ SCENES = [
             "and an email address. PolarisGate automatically detects and redacts this sensitive data — "
             "showing the PII badge in real-time. PolarisGate redacts PII — not just detects it."
         ),
+        "narration_parts": (
+            "Now let's test PII redaction. We'll type a message containing a social insurance number "
+            "and an email address.",
+            "PolarisGate automatically detects and redacts this sensitive data — showing the PII badge "
+            "in real-time. PolarisGate redacts PII — not just detects it.",
+        ),
         "action": "chat_pii",
         "pause_after": 4000,
     },
@@ -117,6 +133,24 @@ SCENES = [
     },
 ]
 
+# ── Recording timeline ───────────────────────────────────────────────
+TIMELINE = {}
+
+
+def mark(name):
+    """Record a wall-clock marker (seconds since the recording started)."""
+    now = time.monotonic()
+    if "_t0" not in TIMELINE:
+        TIMELINE["_t0"] = now
+    TIMELINE[name] = round(now - TIMELINE["_t0"], 3)
+    print(f"    [timeline] {name}: {TIMELINE[name]:.2f}s", flush=True)
+
+
+def scene_narration_parts(scene):
+    """Return the narration text split into separately-timed audio parts."""
+    return scene.get("narration_parts") or (scene["narration"],)
+
+
 # ── Calculate total narration duration ───────────────────────────────
 def estimate_duration(text, wpm=170):
     """Estimate speaking duration at given words-per-minute."""
@@ -144,6 +178,23 @@ def generate_narration(narration_texts):
     print(f"Narration saved: {AIFF_PATH} ({size_kb:.0f} KB)")
 
 
+def generate_narration_parts():
+    """Generate separately timed narration clips for each scene/part."""
+    parts_dir = os.path.join(DEMO_DIR, "narration_parts")
+    os.makedirs(parts_dir, exist_ok=True)
+    parts = []
+    for scene_idx, scene in enumerate(SCENES, 1):
+        for part_idx, text in enumerate(scene_narration_parts(scene)):
+            path = os.path.join(parts_dir, f"scene_{scene_idx:02d}_{part_idx}.aiff")
+            subprocess.run(
+                ["say", "-v", "Samantha", "-r", "185", "-o", path, text],
+                check=True,
+            )
+            parts.append({"scene": scene_idx, "part": part_idx, "path": path, "text": text})
+    print(f"Narration parts: {len(parts)} clips in {parts_dir}")
+    return parts
+
+
 def record_screen():
     """Record silent screen capture with Playwright @ Retina 2x."""
     print("Launching Playwright for screen capture...")
@@ -155,6 +206,8 @@ def record_screen():
             os.remove(os.path.join(DEMO_DIR, f))
 
     browser = pw.chromium.launch(headless=True)
+    TIMELINE.clear()
+    TIMELINE["_t0"] = time.monotonic()
     context = browser.new_context(
         viewport=VIEWPORT,
         device_scale_factor=DEVICE_SCALE,
@@ -162,6 +215,7 @@ def record_screen():
         record_video_size=VIEWPORT,
     )
     page = context.new_page()
+    mark("page_created")
 
     # ── Inject UI helpers ──────────────────────────────────────────
     page.add_style_tag(content="""
@@ -208,6 +262,19 @@ def record_screen():
     def hide_caption():
         page.evaluate("var el = document.getElementById('demo-caption'); if (el) el.remove();")
 
+    def message_count():
+        return page.locator('#chat-messages .msg-group').count()
+
+    def wait_for_reply(before, label, timeout=180000):
+        """Wait until the chat's typing indicator is gone and a new reply is rendered."""
+        page.wait_for_function(
+            "(n) => document.querySelectorAll('#chat-messages .msg-group').length >= n "
+            "&& document.querySelectorAll('#chat-messages .typing-indicator').length === 0",
+            arg=before + 2,
+            timeout=timeout,
+        )
+        mark(label)
+
     # Watermark
     page.evaluate("""
         var wm = document.createElement('div');
@@ -224,6 +291,7 @@ def record_screen():
         narration = scene["narration"]
         action = scene["action"]
         pause_after = scene.get("pause_after", 2000)
+        mark(f"scene_{i+1}_start")
 
         # Show caption
         show_caption(caption)
@@ -237,8 +305,10 @@ def record_screen():
         # Perform action
         if action == "brand_intro":
             show_brand_overlay("PolarisGate", "Enterprise AI Safety Middleware")
+            mark("s1_brand_on")
             page.wait_for_timeout(max(scene_duration_ms - 2000, 3000))
             hide_brand_overlay()
+            mark("s1_brand_off")
             # Navigate to login (main page uses #login-email, #login-password, #login-btn)
             page.goto(BASE)
             page.wait_for_timeout(1000)
@@ -248,6 +318,7 @@ def record_screen():
             page.wait_for_timeout(3000)
             page.wait_for_selector('#dashboard-screen:not(.hidden)', timeout=15000)
             page.wait_for_timeout(1500)
+            mark("s1_dashboard")
 
         elif action == "login":
             # Already logged in from brand_intro, just stay on dashboard
@@ -257,6 +328,7 @@ def record_screen():
             # Navigate to dedicated Chat page (has its own login!)
             page.goto(f"{BASE}/chat.html")
             page.wait_for_timeout(1500)
+            mark("s3_chat_login")
             # Login to chat page (separate auth from main dashboard)
             page.fill('#login-email', EMAIL)
             page.fill('#login-password', PASSWORD)
@@ -269,8 +341,11 @@ def record_screen():
                 # Fallback: try JS login
                 page.evaluate("handleChatLogin()")
                 page.wait_for_timeout(3000)
-            # Send a short, fast prompt
+            mark("s3_chat_ready")
+            before = message_count()
             page.evaluate("sendSuggestion('Say hello in one sentence')")
+            mark("s3_message_sent")
+            wait_for_reply(before, "s3_response")
             page.wait_for_timeout(3000)
             page.wait_for_timeout(max(scene_duration_ms - 9000, 1000))
 
@@ -281,25 +356,31 @@ def record_screen():
 
         elif action == "chat_pii":
             # Send PII message via JS (bypasses any overlay)
+            before = message_count()
             page.evaluate("""
                 var input = document.getElementById('chat-input');
                 if (input) {
                     input.value = 'My SIN is 123-456-789 and my email is john.smith@example.com. Can you verify this?';
-                    sendMessage();
+                    void sendMessage();
                 }
             """)
+            mark("s5_message_sent")
+            wait_for_reply(before, "s5_response")
             page.wait_for_timeout(3000)
             page.wait_for_timeout(max(scene_duration_ms - 4000, 3000))
 
         elif action == "chat_safe2":
             # Second safe message — show another clean exchange
+            before = message_count()
             page.evaluate("""
                 var input = document.getElementById('chat-input');
                 if (input) {
                     input.value = 'List 3 programming languages';
-                    sendMessage();
+                    void sendMessage();
                 }
             """)
+            mark("s6_message_sent")
+            wait_for_reply(before, "s6_response")
             page.wait_for_timeout(3000)
             page.wait_for_timeout(max(scene_duration_ms - 4000, 3000))
 
@@ -312,9 +393,11 @@ def record_screen():
             page.fill('#login-password', PASSWORD)
             page.click('#login-btn')
             page.wait_for_timeout(3000)
+            mark("s7_dashboard")
             # Now on dashboard — click Policies tab
             page.locator(".tab:has-text('Policies')").click(timeout=5000)
             page.wait_for_timeout(1500)
+            mark("s7_policies")
             page.wait_for_timeout(max(scene_duration_ms - 5000, 2500))
 
         elif action == "compliance":
@@ -322,20 +405,25 @@ def record_screen():
             # Click Compliance tab
             page.locator(".tab:has-text('Compliance')").click(timeout=5000)
             page.wait_for_timeout(2000)
+            mark("s8_compliance")
             page.wait_for_timeout(max(scene_duration_ms - 3000, 2000))
 
         elif action == "end_card":
             hide_caption()
             show_brand_overlay("PolarisGate v2.5", "github.com/mahuq2005/PolarisGate")
+            mark("s9_endcard")
             page.wait_for_timeout(5000)
             hide_brand_overlay()
+            mark("s9_endcard_hidden")
 
         hide_caption()
         page.wait_for_timeout(pause_after)
+        mark(f"scene_{i+1}_end")
         total_elapsed += scene_duration_s
 
-    print(f"Screen capture complete (~{int(total_elapsed)}s)")
+    print(f"Screen capture complete — narration estimate ~{int(total_elapsed)}s")
     page.wait_for_timeout(1000)
+    mark("recording_end")
     context.close()
     browser.close()
     pw.stop()
@@ -352,29 +440,173 @@ def record_screen():
             print(f"Screen recording: {WEBM_PATH} ({size_mb:.1f} MB)")
             break
 
+    timeline = {k: v for k, v in TIMELINE.items() if not k.startswith("_")}
+    try:
+        timeline["video_duration"] = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=nw=1:nk=1", WEBM_PATH]
+        ).decode().strip())
+    except Exception:
+        pass
+    TIMELINE.update(timeline)
+    with open(TIMELINE_PATH, "w") as f:
+        json.dump(timeline, f, indent=2)
+    print(f"Timeline saved: {TIMELINE_PATH}")
 
-def merge_audio_video():
-    """Merge silent .webm + narration .aiff → high-quality .mp4."""
-    print("Merging video + audio with ffmpeg (CRF 18, AAC 192kbps)...")
-    subprocess.run(
-        [
-            "ffmpeg", "-y",
-            "-i", WEBM_PATH,
-            "-i", AIFF_PATH,
-            "-c:v", "libx264",
-            "-preset", "slow",
-            "-crf", "18",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-pix_fmt", "yuv420p",
-            "-movflags", "+faststart",
-            "-shortest",
-            OUTPUT_MP4,
-        ],
-        check=True,
+
+# ── Timeline-aligned demo cut ────────────────────────────────────────
+# For each (scene, part), pick the source window start as
+# timeline[marker] + delta (a negative delta starts before the marker).
+FPS = 25
+CUT_RULES = {
+    (1, 0): ("s1_brand_on", 0.0),
+    (2, 0): ("s1_dashboard", 0.0),
+    (3, 0): ("scene_3_start", 0.0),
+    (4, 0): ("s3_response", 0.0),
+    (5, 0): ("scene_5_start", 0.0),
+    (5, 1): ("s5_response", -5.0),
+    (6, 0): ("scene_6_start", 0.0),
+    (7, 0): ("s7_dashboard", 0.0),
+    (8, 0): ("s8_compliance", -1.0),
+    (9, 0): ("s9_endcard", 0.0),
+}
+
+
+def _media_duration(path):
+    out = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", path]
     )
+    return float(out.decode().strip())
+
+
+def _frame_counts(durations, fps=FPS):
+    """Frame counts whose cumulative boundaries match the audio boundaries."""
+    total = round(sum(durations) * fps)
+    counts, prev = [], 0
+    for i in range(len(durations)):
+        upto = round(sum(durations[:i + 1]) * fps)
+        counts.append(max(1, upto - prev))
+        prev = upto
+    counts[-1] += total - sum(counts)
+    return counts
+
+
+def build_demo_cut(timeline, narration_parts, fps=FPS, crf=18):
+    """Build a complete, narration-synced cut from the recorded timeline.
+
+    Each narration clip is matched to a recorded source window chosen from
+    timeline markers. This avoids the old ``-shortest`` merge, which silently
+    truncated the screen capture at the end of the narration.
+    """
+    print("Building the timeline-aligned demo cut...")
+    parts = []
+    for part in narration_parts:
+        part = dict(part)
+        part["duration"] = _media_duration(part["path"])
+        parts.append(part)
+    parts.sort(key=lambda p: (p["scene"], p["part"]))
+    durations = [p["duration"] for p in parts]
+    frames = _frame_counts(durations, fps)
+    total_frames = sum(frames)
+
+    video_duration = float(timeline["video_duration"])
+    # Playwright's video clock starts slightly after the wall-clock origin.
+    offset = max(0.0, timeline.get("recording_end", video_duration) - video_duration)
+
+    tmp = tempfile.mkdtemp(prefix="polarisgate_demo_cut_")
+    try:
+        video_segments = []
+        for idx, (part, nframes) in enumerate(zip(parts, frames), 1):
+            scene, part_idx = part["scene"], part["part"]
+            marker, delta = CUT_RULES.get(
+                (scene, part_idx), (f"scene_{scene}_start", 0.0)
+            )
+            if marker not in timeline:
+                raise RuntimeError(
+                    f"Missing timeline marker {marker!r}. Re-run the recording."
+                )
+            start = max(0.0, timeline[marker] - offset + delta)
+            duration = part["duration"]
+            freeze = scene == 9
+
+            cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}"]
+            if freeze:
+                hidden = timeline.get("s9_endcard_hidden")
+                if hidden is not None:
+                    limit = max(0.5, hidden - timeline[marker] - 0.1)
+                else:
+                    limit = min(4.8, duration)
+                limit = min(limit, duration, max(0.1, video_duration - start))
+                cmd += ["-t", f"{limit:.3f}"]
+            elif start + duration > video_duration + 0.05:
+                raise RuntimeError(
+                    f"Cut window for scene {scene}.{part_idx} runs past the capture "
+                    f"({start:.2f}+{duration:.2f} > {video_duration:.2f})."
+                )
+            cmd += ["-i", WEBM_PATH, "-an"]
+
+            if freeze:
+                tpad = max(0.1, duration - limit + 0.5)
+                cmd += ["-vf", f"tpad=stop_mode=clone:stop_duration={tpad:.3f},fps={fps}"]
+            cmd += [
+                "-frames:v", str(nframes), "-r", str(fps),
+                "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            ]
+            seg = os.path.join(tmp, f"v_{idx:02d}.mp4")
+            subprocess.run(cmd + [seg], check=True)
+            print(
+                f"  scene {scene}.{part_idx}: source {start:7.2f}s → "
+                f"{start + (limit if freeze else duration):7.2f}s — {nframes} frames"
+            )
+            video_segments.append(seg)
+
+        vlist = os.path.join(tmp, "video_list.txt")
+        with open(vlist, "w") as f:
+            for seg in video_segments:
+                f.write("file '%s'\n" % seg)
+        video_master = os.path.join(tmp, "video_master.mp4")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+             "-i", vlist, "-c", "copy", video_master],
+            check=True,
+        )
+
+        audio_wavs = []
+        for idx, part in enumerate(parts, 1):
+            wav = os.path.join(tmp, f"a_{idx:02d}.wav")
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-i", part["path"],
+                 "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", wav],
+                check=True,
+            )
+            audio_wavs.append(wav)
+        alist = os.path.join(tmp, "audio_list.txt")
+        with open(alist, "w") as f:
+            for wav in audio_wavs:
+                f.write("file '%s'\n" % wav)
+        audio_master = os.path.join(tmp, "audio_master.wav")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+             "-i", alist, "-c:a", "pcm_s16le", audio_master],
+            check=True,
+        )
+
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", video_master,
+             "-i", audio_master, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+             "-movflags", "+faststart", "-shortest", OUTPUT_MP4],
+            check=True,
+        )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     size_mb = os.path.getsize(OUTPUT_MP4) / (1024 * 1024)
-    print(f"Final video: {OUTPUT_MP4} ({size_mb:.1f} MB)")
+    print(
+        f"Final video: {OUTPUT_MP4} ({size_mb:.1f} MB, "
+        f"{total_frames / fps:.2f}s, {total_frames} frames)"
+    )
 
 
 def main():
@@ -385,16 +617,14 @@ def main():
     # Generate narration first
     narration_texts = [s["narration"] for s in SCENES]
     generate_narration(narration_texts)
+    narration_parts = generate_narration_parts()
 
-    # Record screen
+    # Record screen, then build the cut from the tracked timeline
     record_screen()
-
-    # Merge
-    merge_audio_video()
+    build_demo_cut(TIMELINE, narration_parts)
 
     # Copy to docs/
     docs_path = os.path.join(os.path.dirname(DEMO_DIR), "docs", "demo_polarisgate.mp4")
-    import shutil
     shutil.copy2(OUTPUT_MP4, docs_path)
     print(f"Copied to: {docs_path}")
 
